@@ -12,6 +12,7 @@ import 'ui/layar/beranda/beranda_siam_page.dart';
 import 'ui/layar/jadwal/jadwal_kalender_page.dart';
 import 'ui/layar/lms/lms_page.dart';
 import 'ui/layar/pengaturan/pengaturan_page.dart';
+import 'ui/layar/pengaturan/pengaturan_view_model.dart';
 import 'viewmodels/laporan_view_model.dart';
 
 Future<void> main() async {
@@ -27,6 +28,7 @@ Future<void> main() async {
             create: (_) => LaporanViewModel(ReportRepository()),
           ),
           ChangeNotifierProvider(create: (_) => KrsViewModel()),
+          ChangeNotifierProvider(create: (_) => PengaturanViewModel()),
         ],
         child: const StudyLogApp(),
       ),
@@ -59,7 +61,7 @@ class StudyLogApp extends StatelessWidget {
         title: 'SIAM Mobile | Universitas Mulia',
         theme: TemaSiam.terang(),
         darkTheme: TemaSiam.gelap(),
-        themeMode: ThemeMode.system,
+        themeMode: context.watch<PengaturanViewModel>().modeTema,
         home: const BerandaPage(),
       );
 }
