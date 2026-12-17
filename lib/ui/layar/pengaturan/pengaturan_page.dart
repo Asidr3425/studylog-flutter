@@ -43,7 +43,7 @@ class PengaturanPage extends StatelessWidget {
 
     return Scaffold(
       extendBodyBehindAppBar: true,
-      appBar: const GlassAppBar(title: Text('Pengaturan')),
+      appBar: const BilahAtasSiam(judul: 'Pengaturan'),
       body: LatarSiam(
         child: ListView(
           padding: EdgeInsets.fromLTRB(
@@ -65,25 +65,19 @@ class PengaturanPage extends StatelessWidget {
                 children: [
                   SizedBox(
                     width: double.infinity,
-                    child: SegmentedButton<ThemeMode>(
-                      showSelectedIcon: false,
+                    child: GlassSegmentedControl(
                       segments: const [
-                        ButtonSegment<ThemeMode>(
-                          value: ThemeMode.system,
-                          label: Text('Sistem'),
-                        ),
-                        ButtonSegment<ThemeMode>(
-                          value: ThemeMode.light,
-                          label: Text('Terang'),
-                        ),
-                        ButtonSegment<ThemeMode>(
-                          value: ThemeMode.dark,
-                          label: Text('Gelap'),
-                        ),
+                        GlassSegment(label: 'Sistem'),
+                        GlassSegment(label: 'Terang'),
+                        GlassSegment(label: 'Gelap'),
                       ],
-                      selected: {vm.modeTema},
-                      onSelectionChanged: (pilihan) =>
-                          vm.ubahModeTema(pilihan.first),
+                      selectedIndex: _indeksModeTema(vm.modeTema),
+                      onSegmentSelected: (indeks) =>
+                          vm.ubahModeTema(switch (indeks) {
+                            1 => ThemeMode.light,
+                            2 => ThemeMode.dark,
+                            _ => ThemeMode.system,
+                          }),
                     ),
                   ),
                   const SizedBox(height: 10),
@@ -147,12 +141,26 @@ class PengaturanPage extends StatelessWidget {
                   const SizedBox(height: 4),
                   SizedBox(
                     width: double.infinity,
-                    child: FilledButton.tonalIcon(
-                      onPressed: vm.cacheKosong
-                          ? null
-                          : () => _konfirmasiBersihkan(context),
-                      icon: const Icon(CupertinoIcons.trash),
-                      label: const Text('Bersihkan cache'),
+                    child: GlassButton.custom(
+                      height: 44,
+                      surfaceStyle: GlassSurfaceStyle.solid,
+                      enabled: !vm.cacheKosong,
+                      onTap: () => _konfirmasiBersihkan(context),
+                      child: const Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            CupertinoIcons.trash,
+                            size: 16,
+                            color: TemaSiam.mariner,
+                          ),
+                          SizedBox(width: 6),
+                          Text(
+                            'Bersihkan cache',
+                            style: TextStyle(fontWeight: FontWeight.w600),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -205,42 +213,40 @@ class PengaturanPage extends StatelessWidget {
   }
 
   static String _keteranganMode(ThemeMode mode) => switch (mode) {
-        ThemeMode.system => 'Mengikuti pengaturan tema di HP.',
-        ThemeMode.light => 'Selalu memakai tampilan terang.',
-        ThemeMode.dark => 'Selalu memakai tampilan gelap.',
-      };
+    ThemeMode.system => 'Mengikuti pengaturan tema di HP.',
+    ThemeMode.light => 'Selalu memakai tampilan terang.',
+    ThemeMode.dark => 'Selalu memakai tampilan gelap.',
+  };
+
+  static int _indeksModeTema(ThemeMode mode) => switch (mode) {
+    ThemeMode.system => 0,
+    ThemeMode.light => 1,
+    ThemeMode.dark => 2,
+  };
 
   Future<void> _konfirmasiBersihkan(BuildContext context) async {
     // Diambil sebelum await supaya context tidak dipakai setelah jeda async.
     final vm = context.read<PengaturanViewModel>();
-    final pesan = ScaffoldMessenger.of(context);
 
-    final setuju = await showDialog<bool>(
+    final setuju = await showGlassConfirmationDialog<bool>(
       context: context,
-      builder: (dialog) => AlertDialog(
-        title: const Text('Bersihkan cache?'),
-        content: const Text(
+      title: 'Bersihkan cache?',
+      message:
           'Cache dummy akan dikosongkan. Catatan kuliah dan laporan '
           'fasilitas tetap aman.',
+      actions: [
+        GlassConfirmationDialogAction(
+          label: 'Bersihkan',
+          isDestructive: true,
+          onPressed: () => Navigator.pop(context, true),
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialog, false),
-            child: const Text('Batal'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(dialog, true),
-            child: const Text('Bersihkan'),
-          ),
-        ],
-      ),
+      ],
     );
 
     if (setuju != true) return;
     vm.bersihkanCache();
-    pesan.showSnackBar(
-      const SnackBar(content: Text('Cache dummy dibersihkan.')),
-    );
+    if (!context.mounted) return;
+    ToastSiam.tampilkan(context, 'Cache dummy dibersihkan.');
   }
 
   void _bukaTim(BuildContext context) {

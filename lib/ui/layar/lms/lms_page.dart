@@ -34,7 +34,7 @@ class _LmsPageState extends State<LmsPage> {
 
     return Scaffold(
       extendBodyBehindAppBar: true,
-      appBar: const GlassAppBar(title: Text('LMS')),
+      appBar: const BilahAtasSiam(judul: 'LMS'),
       body: LatarSiam(
         child: ListView(
           padding: EdgeInsets.fromLTRB(

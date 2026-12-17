@@ -13,6 +13,8 @@ class TemaSiam {
   static const Color emas = Color(0xFFFFD400);
   static const Color merah = Color(0xFFE31E24);
   static const Color hijau = Color(0xFF3DD598);
+  static const Color jingga = Color(0xFFF59E0B);
+  static const Color abu = Color(0xFF64748B);
 
   // Permukaan solid / semi-transparan untuk item daftar (dilarang kaca bertumpuk kaca)
   static const Color permukaanTerang = Color(0xFFF4F7FB);
@@ -28,6 +30,18 @@ class TemaSiam {
   // Jarak lega (NF-UI-05)
   static const double tepiLayar = 20;
   static const double antarKartu = 12;
+
+  /// Jarak isi layar yang memakai `GlassAppBar` transparan
+  /// (`extendBodyBehindAppBar: true`), supaya konten tidak tertutup bilah atas
+  /// dan tidak tertimpa bilah tab kaca di bagian bawah (NF-UI-05).
+  static EdgeInsets paddingIsi(BuildContext context, {double bawah = 120}) {
+    return EdgeInsets.fromLTRB(
+      tepiLayar,
+      MediaQuery.of(context).padding.top + kToolbarHeight + 16,
+      tepiLayar,
+      bawah,
+    );
+  }
 
   static ThemeData terang() {
     final skema = ColorScheme.fromSeed(

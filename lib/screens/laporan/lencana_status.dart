@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../models/laporan.dart';
+import 'package:studylog_flutter/core/tema_siam.dart';
+import 'package:studylog_flutter/models/laporan.dart';
 
 /// Lencana warna status sinkronisasi supaya pengguna bisa membedakan
 /// laporan yang sudah aman dari laporan yang perlu perhatian dalam sekali
@@ -10,13 +11,15 @@ class LencanaStatus extends StatelessWidget {
 
   final StatusSinkronisasi status;
 
+  /// Warna diambil dari palet bersama [TemaSiam] supaya lencana ini ikut
+  /// berubah saat mode terang/gelap berganti (NF-UI-06).
   static Color warna(StatusSinkronisasi status) => switch (status) {
-        StatusSinkronisasi.draft => const Color(0xFF64748B),
-        StatusSinkronisasi.pending => const Color(0xFF0284C7),
-        StatusSinkronisasi.sending => const Color(0xFFD97706),
-        StatusSinkronisasi.success => const Color(0xFF16A34A),
-        StatusSinkronisasi.failed => const Color(0xFFDC2626),
-      };
+    StatusSinkronisasi.draft => TemaSiam.abu,
+    StatusSinkronisasi.pending => TemaSiam.jingga,
+    StatusSinkronisasi.sending => TemaSiam.mariner,
+    StatusSinkronisasi.success => TemaSiam.hijau,
+    StatusSinkronisasi.failed => TemaSiam.merah,
+  };
 
   @override
   Widget build(BuildContext context) {

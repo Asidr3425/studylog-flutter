@@ -20,9 +20,9 @@ class EntriKrsPage extends StatelessWidget {
 
     return Scaffold(
       extendBodyBehindAppBar: true,
-      appBar: GlassAppBar(
-        title: const Text('Entri KRS'),
-        actions: [
+      appBar: BilahAtasSiam(
+        judul: 'Entri KRS',
+        aksi: [
           GlassButton.custom(
             useOwnLayer: true,
             height: 36,

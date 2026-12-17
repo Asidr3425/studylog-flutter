@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import 'core/tema_siam.dart';
 import 'data/report_repository.dart';
 import 'screens/laporan/laporan_fasilitas_page.dart';
+import 'ui/komponen/komponen_siam.dart';
 import 'ui/layar/akademik/krs/entri_krs_page.dart';
 import 'ui/layar/akademik/krs/krs_view_model.dart';
 import 'ui/layar/beranda/beranda_siam_page.dart';
@@ -57,13 +58,13 @@ class StudyLogApp extends StatelessWidget {
   const StudyLogApp({super.key});
   @override
   Widget build(BuildContext context) => MaterialApp(
-        debugShowCheckedModeBanner: false,
-        title: 'SIAM Mobile | Universitas Mulia',
-        theme: TemaSiam.terang(),
-        darkTheme: TemaSiam.gelap(),
-        themeMode: context.watch<PengaturanViewModel>().modeTema,
-        home: const BerandaPage(),
-      );
+    debugShowCheckedModeBanner: false,
+    title: 'SIAM Mobile | Universitas Mulia',
+    theme: TemaSiam.terang(),
+    darkTheme: TemaSiam.gelap(),
+    themeMode: context.watch<PengaturanViewModel>().modeTema,
+    home: const BerandaPage(),
+  );
 }
 
 class BerandaPage extends StatefulWidget {
@@ -81,11 +82,11 @@ class _BerandaPageState extends State<BerandaPage> {
       BerandaSiamPage(
         onBukaCatatan: () => Navigator.push(
           context,
-          MaterialPageRoute(builder: (_) => const DaftarPage()),
+          CupertinoPageRoute(builder: (_) => const DaftarPage()),
         ),
         onBukaLaporan: () => Navigator.push(
           context,
-          MaterialPageRoute(builder: (_) => const LaporanFasilitasPage()),
+          CupertinoPageRoute(builder: (_) => const LaporanFasilitasPage()),
         ),
       ),
       const EntriKrsPage(),
@@ -136,52 +137,157 @@ class _BerandaPageState extends State<BerandaPage> {
 
 class DaftarPage extends StatelessWidget {
   const DaftarPage({super.key});
+
+  void _bukaForm(BuildContext context) {
+    Navigator.push(
+      context,
+      CupertinoPageRoute<void>(builder: (_) => const FormPage()),
+    );
+  }
+
   @override
-  Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('Daftar Catatan')),
-        body: Consumer<CatatanStore>(builder: (context, store, _) {
-          if (store.data.isEmpty) {
-            return const Center(child: Text('Belum ada catatan. Tambahkan melalui tombol +.'));
-          }
-          return ListView.builder(
-            itemCount: store.data.length,
-            itemBuilder: (context, index) {
-              final item = store.data[index];
-              return ListTile(
-                title: Text(item.judul),
-                subtitle: Text(item.mataKuliah),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => Navigator.push(context,
-                  MaterialPageRoute(builder: (_) => DetailPage(catatan: item))),
+  Widget build(BuildContext context) {
+    final teks = Theme.of(context).textTheme;
+    return Scaffold(
+      extendBodyBehindAppBar: true,
+      appBar: const BilahAtasSiam(judul: 'Catatan Kuliah'),
+      body: LatarSiam(
+        child: Consumer<CatatanStore>(
+          builder: (context, store, _) {
+            if (store.data.isEmpty) {
+              return Padding(
+                padding: EdgeInsets.only(
+                  top: MediaQuery.of(context).padding.top + kToolbarHeight,
+                ),
+                child: KeadaanKosongSiam(
+                  ikon: CupertinoIcons.doc_text,
+                  judul: 'Belum ada catatan',
+                  pesan:
+                      'Simpan ringkasan kuliah supaya bisa dibaca lagi kapan saja.',
+                  labelAksi: 'Tambah Catatan',
+                  onAksi: () => _bukaForm(context),
+                ),
               );
-            },
-          );
-        }),
-        floatingActionButton: FloatingActionButton(
-          onPressed: () => Navigator.push(context,
-            MaterialPageRoute(builder: (_) => const FormPage())),
-          child: const Icon(Icons.add),
+            }
+
+            return ListView.separated(
+              padding: TemaSiam.paddingIsi(context),
+              itemCount: store.data.length,
+              separatorBuilder: (_, __) =>
+                  const SizedBox(height: TemaSiam.antarKartu),
+              itemBuilder: (context, index) {
+                final item = store.data[index];
+                return KartuDaftarSiam(
+                  onTap: () => Navigator.push(
+                    context,
+                    CupertinoPageRoute<void>(
+                      builder: (_) => DetailPage(catatan: item),
+                    ),
+                  ),
+                  child: Row(
+                    children: <Widget>[
+                      Container(
+                        width: 40,
+                        height: 40,
+                        decoration: BoxDecoration(
+                          color: TemaSiam.mariner.withValues(alpha: 0.14),
+                          borderRadius: BorderRadius.circular(
+                            TemaSiam.radiusSedang,
+                          ),
+                        ),
+                        child: const Icon(
+                          CupertinoIcons.doc_text_fill,
+                          size: 19,
+                          color: TemaSiam.mariner,
+                        ),
+                      ),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            Text(
+                              item.judul,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: teks.titleSmall?.copyWith(
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(item.mataKuliah, style: teks.labelSmall),
+                          ],
+                        ),
+                      ),
+                      const Icon(CupertinoIcons.chevron_right, size: 18),
+                    ],
+                  ),
+                );
+              },
+            );
+          },
         ),
-      );
+      ),
+      floatingActionButton: GlassButton.custom(
+        height: 52,
+        style: GlassButtonStyle.prominent,
+        tintColor: TemaSiam.mariner,
+        onTap: () => _bukaForm(context),
+        child: const Padding(
+          padding: EdgeInsets.symmetric(horizontal: 20),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              Icon(CupertinoIcons.add, size: 18),
+              SizedBox(width: 8),
+              Text(
+                'Catatan Baru',
+                style: TextStyle(fontWeight: FontWeight.w700),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class DetailPage extends StatelessWidget {
   final CatatanMini catatan;
   const DetailPage({super.key, required this.catatan});
+
   @override
-  Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('Detail Catatan')),
-        body: Padding(padding: const EdgeInsets.all(20), child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(catatan.mataKuliah, style: Theme.of(context).textTheme.labelLarge),
-            const SizedBox(height: 12),
-            Text(catatan.judul, style: Theme.of(context).textTheme.headlineMedium),
-            const Divider(height: 32),
-            Text(catatan.isi),
+  Widget build(BuildContext context) {
+    final teks = Theme.of(context).textTheme;
+    return Scaffold(
+      extendBodyBehindAppBar: true,
+      appBar: const BilahAtasSiam(judul: 'Detail Catatan'),
+      body: LatarSiam(
+        child: ListView(
+          padding: TemaSiam.paddingIsi(context),
+          children: <Widget>[
+            KartuKacaSiam(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(catatan.mataKuliah, style: teks.labelMedium),
+                  const SizedBox(height: 6),
+                  Text(
+                    catatan.judul,
+                    style: teks.titleLarge?.copyWith(
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
+            KartuDaftarSiam(child: Text(catatan.isi, style: teks.bodyMedium)),
           ],
-        )),
-      );
+        ),
+      ),
+    );
+  }
 }
 
 class FormPage extends StatefulWidget {
@@ -191,44 +297,100 @@ class FormPage extends StatefulWidget {
 }
 
 class _FormPageState extends State<FormPage> {
-  final _form = GlobalKey<FormState>();
   final _mk = TextEditingController();
   final _judul = TextEditingController();
   final _isi = TextEditingController();
+  String? _galat;
 
   @override
   void dispose() {
-    _mk.dispose(); _judul.dispose(); _isi.dispose();
+    _mk.dispose();
+    _judul.dispose();
+    _isi.dispose();
     super.dispose();
   }
 
-  @override
-  Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('Tambah Catatan')),
-        body: ListView(padding: const EdgeInsets.all(20), children: [
-          Form(key: _form, child: Column(children: [
-            _field(_mk, 'Mata kuliah'),
-            const SizedBox(height: 12),
-            _field(_judul, 'Judul'),
-            const SizedBox(height: 12),
-            _field(_isi, 'Isi', baris: 4),
-          ])),
-          const SizedBox(height: 20),
-          FilledButton(onPressed: () {
-            if (!_form.currentState!.validate()) return;
-            context.read<CatatanStore>().tambah(CatatanMini(
-              _mk.text.trim(), _judul.text.trim(), _isi.text.trim()));
-            Navigator.pop(context);
-          }, child: const Text('Simpan Sementara')),
-        ]),
-      );
+  void _simpan() {
+    if (_mk.text.trim().isEmpty ||
+        _judul.text.trim().isEmpty ||
+        _isi.text.trim().isEmpty) {
+      setState(() => _galat = 'Mata kuliah, judul, dan isi wajib diisi.');
+      return;
+    }
+    context.read<CatatanStore>().tambah(
+      CatatanMini(_mk.text.trim(), _judul.text.trim(), _isi.text.trim()),
+    );
+    Navigator.pop(context);
+  }
 
-  Widget _field(TextEditingController controller, String label, {int baris = 1}) {
-    return TextFormField(
-      controller: controller, maxLines: baris,
-      decoration: InputDecoration(labelText: label, border: const OutlineInputBorder()),
-      validator: (nilai) => (nilai == null || nilai.trim().isEmpty)
-          ? '$label wajib diisi' : null,
+  @override
+  Widget build(BuildContext context) {
+    final teks = Theme.of(context).textTheme;
+    return Scaffold(
+      extendBodyBehindAppBar: true,
+      appBar: const BilahAtasSiam(judul: 'Catatan Baru'),
+      body: LatarSiam(
+        child: ListView(
+          padding: TemaSiam.paddingIsi(context),
+          children: <Widget>[
+            KartuDaftarSiam(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  GlassTextField(
+                    controller: _mk,
+                    placeholder: 'Mata kuliah',
+                    surfaceStyle: GlassSurfaceStyle.solid,
+                    textCapitalization: TextCapitalization.sentences,
+                  ),
+                  const SizedBox(height: 12),
+                  GlassTextField(
+                    controller: _judul,
+                    placeholder: 'Judul catatan',
+                    surfaceStyle: GlassSurfaceStyle.solid,
+                    textCapitalization: TextCapitalization.sentences,
+                  ),
+                  const SizedBox(height: 12),
+                  GlassTextArea(
+                    controller: _isi,
+                    placeholder: 'Isi catatan',
+                    surfaceStyle: GlassSurfaceStyle.solid,
+                    minLines: 5,
+                    maxLines: 10,
+                  ),
+                ],
+              ),
+            ),
+            if (_galat != null) ...<Widget>[
+              const SizedBox(height: 10),
+              Text(
+                _galat!,
+                style: teks.labelSmall?.copyWith(color: TemaSiam.merah),
+              ),
+            ],
+            const SizedBox(height: 20),
+            GlassButton.custom(
+              height: 50,
+              width: double.infinity,
+              style: GlassButtonStyle.prominent,
+              tintColor: TemaSiam.mariner,
+              onTap: _simpan,
+              child: const Row(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  Icon(CupertinoIcons.tray_arrow_down_fill, size: 18),
+                  SizedBox(width: 8),
+                  Text(
+                    'Simpan Catatan',
+                    style: TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
