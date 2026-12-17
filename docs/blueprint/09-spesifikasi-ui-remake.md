@@ -183,6 +183,9 @@ Alasan memakai kerangka alih-alih lingkaran berputar: kerangka menjaga bentuk ta
 - [ ] Jarak: tepi ≥ 20 dp, antar kartu ≥ 12 dp
 - [ ] Semua ikon memakai `cupertino_icons` dan punya label
 - [ ] Tidak ada warna keras di dalam layar; seluruhnya dari `tema/warna.dart`
+- [ ] Tidak ada bentuk oval/kapsul/pil: seluruh tombol, segmen, dan lencana memakai `BentukSiam` (`NF-UI-09`)
+- [ ] Slot `appBar:` memakai `bilahKacaSiam(context, ...)`, bukan `GlassAppBar`/`BilahAtasSiam` langsung (`NF-UI-10`)
+- [ ] Isi bilah atas sejajar tepi kartu: tombol kembali rata pada 20 dp (`NF-UI-11`)
 
 ## 9.10 Hal yang Paling Sering Salah
 
@@ -194,6 +197,108 @@ Alasan memakai kerangka alih-alih lingkaran berputar: kerangka menjaga bentuk ta
 | Lupa `LiquidGlassWidgets.initialize()` di `main()` | Efek kaca tampil tanpa blur | Panggil sebelum `runApp` |
 | Lupa `ScrollDragBehavior` pada isi sheet | Seret-untuk-menutup berhenti bekerja | Bungkus `ScrollConfiguration` |
 | Target iOS masih 13.0 | Pemasangan gagal di iOS | Naikkan ke 15.0 di Sprint 0 |
+| Tombol/segmen memakai bentuk bawaan paket (`LiquidOval`) | Ujungnya kapsul penuh, terlihat seperti Android lama, bukan iOS 26 | Selalu isi `shape: BentukSiam.kontrol` |
+| Lencana/pil memakai `BorderRadius.circular(20)` pada tinggi ±22 dp | Otomatis jadi oval/pil | Pakai `BentukSiam.radiusLencana` (12) |
+| Tombol ikon bundar (`GlassIconButton` bawaan) | Lingkaran penuh di dalam rangka persegi, tampak tidak sebidang | `shape: GlassIconButtonShape.roundedSquare` + `borderRadius: BentukSiam.radiusLencana` |
+| `appBar:` diisi `GlassAppBar`/`BilahAtasSiam` langsung | Tinggi bilah yang dilaporkan ke `Scaffold` tidak memuat inset status bar; isi bilah terjepit ke atas dan judul menempel ke langit | Selalu `bilahKacaSiam(context, ...)` (`NF-UI-10`) |
+| Bilah memakai padding bawaan paket (8 dp) | Tombol kembali menonjol 12 dp lebih ke kiri daripada tepi kartu, terlihat *offset* | `padding: EdgeInsets.symmetric(horizontal: TemaSiam.tepiLayar)` (`NF-UI-11`) |
+| Bilah dibiarkan transparan penuh pada posisi gulir 0 | Judul mengambang di atas gradien tanpa batas bilah: sulit dibaca dan terasa menempel ke langit | `surfaceStyle: fullBlur` + `automaticSurfaceVisibility: false` + `backdropTint` (`NF-UI-11`) |
+| `LiquidGlassWidgets.wrap()` tanpa `brightnessResolver` | Mesin kaca menebak mode gelap: kontras label rusak begitu mode terang dipaksa dari Pengaturan | Isi `brightnessResolver: Theme.maybeBrightnessOf` (`NF-UI-11`) |
+
+## 9.11 Bentuk: Squircle, Bukan Oval (`NF-UI-09`)
+
+Aplikasi ini **tidak boleh punya bentuk oval, kapsul, atau pil**. Ujung yang membulat penuh pada elemen memanjang (tombol lebar, segmen, lencana status, kolom isian) adalah tanda Android lama dan langsung merusak rasa iOS 26. Semua elemen memakai **squircle** — persegi dengan sudut membulat dari skala `TemaSiam`.
+
+### Aturan
+
+1. **Selalu isi `shape:`** pada `GlassButton` dan `GlassButton.custom`. Bentuk bawaan paket adalah `LiquidOval` (kapsul) dan itu dilarang.
+2. **Radius selalu dari skala `TemaSiam`**: `radiusKecil` 12, `radiusSedang` 16, `radiusBesar` 24, `radiusHero` 32. Tidak ada angka radius lepas di dalam layar.
+3. **`GlassIconButton` wajib `roundedSquare`**, bukan `circle` bawaan.
+4. **`GlassSegmentedControl` wajib diberi `borderRadius` dan `indicatorBorderRadius`**, karena bawaannya `GlassDefaults.capsuleRadius` (kapsul).
+5. **Lencana status dan pil kecil memakai `BentukSiam.radiusLencana`** (12). Jangan `circular(20)`; pada tinggi ±22 dp angka itu membentuk oval.
+6. Dilarang: `LiquidOval`, `OvalBorder`, `StadiumBorder`, `BorderRadius.circular(x)` dengan `x ≥ tinggi / 2`, dan `shape` bawaan paket yang tidak diisi.
+
+### Sumber bentuk bersama
+
+Tersedia di `lib/ui/komponen/komponen_siam.dart`, dipakai semua anggota tim:
+
+| Nama | Nilai | Dipakai untuk |
+|---|---|---|
+| `BentukSiam.kontrol` | `LiquidRoundedSuperellipse(16)` | Tombol, tombol ikon, segmen, kolom isian |
+| `BentukSiam.kecil` | `LiquidRoundedSuperellipse(12)` | Kontrol kecil / dalam kartu padat |
+| `BentukSiam.radiusLencana` | `12` (angka) | `BoxDecoration` lencana status, pil hitung, badge |
+
+Contoh pemakaian:
+
+```dart
+GlassButton.custom(
+  height: 50,
+  width: double.infinity,
+  style: GlassButtonStyle.prominent,
+  tintColor: TemaSiam.mariner,
+  shape: BentukSiam.kontrol,   // wajib: tanpa ini bentuknya oval
+  onTap: _simpan,
+  child: const Text('Simpan'),
+)
+```
+
+### Pengecualian yang sah
+
+- **Lingkaran untuk avatar** (`CircleAvatar`, foto profil) tetap boleh; itu bukan oval.
+- **`GlassTabBar`** tetap dipakai apa adanya karena bentuk pilnya milik chrome navigasi sistem iOS 26, bukan bentuk yang kita tulis sendiri.
+- **Sudut atas bottom sheet** memakai `TemaSiam.radiusHero` (32) — tetap squircle, bukan oval.
+
+Ditegakkan lewat tinjauan kode dan butir checklist §9.9, bukan disiplin pribadi.
+
+## 9.12 Bilah Atas: Tinggi, Penjajaran, dan Permukaan (`NF-UI-10` & `NF-UI-11`)
+
+Tiga kesalahan di sekitar bilah atas pernah lolos ke perangkat sekaligus. Ketiganya kasat mata tetapi tidak tertangkap `flutter test` biasa, jadi ditulis di sini sebagai aturan.
+
+### 9.12.1 Tinggi yang dilaporkan harus memuat inset status bar
+
+`GlassAppBar` menggambar bilahnya di dalam `SafeArea(top: true)` dengan tinggi 44, jadi tinggi aslinya **inset status bar + 44** — bukan 44 dan bukan `kToolbarHeight` (56) milik Material.
+
+| Cara memasang | Yang dilaporkan | Yang dipakai | Hasil |
+|---|---|---|---|
+| `GlassAppBar` langsung | 44 | 24 + 44 | isi bilah terjepit ke atas |
+| `BilahAtasSiam` langsung | 56 | 24 + 44 | 12 dp ruang mati di bawah bilah |
+| **`bilahKacaSiam(context, …)`** | 24 + 44 | 24 + 44 | pas |
+
+`preferredSize` tidak menerima `BuildContext`, jadi angka inset hanya bisa dibaca dari dalam `build`. Itulah alasan `bilahKacaSiam` berbentuk fungsi, bukan kelas.
+
+### 9.12.2 Isi bilah sejajar tepi kartu
+
+Padding bawaan `GlassAppBar` adalah 8 dp. Karena kartu memakai tepi 20 dp, tombol kembali tampak menonjol 12 dp keluar dari garis isi layar dan terbaca sebagai *offset*. Bilah SIAM memakai `padding: EdgeInsets.symmetric(horizontal: TemaSiam.tepiLayar)` sehingga tombol kembali rata pada 20 dp — dan tombol aksi rata 20 dp dari kanan.
+
+### 9.12.3 Permukaan bilah tidak boleh transparan penuh
+
+`GlassAppBarSurfaceStyle.automatic` membuat permukaan hilang total pada posisi gulir 0. Di atas latar gradien, judul lalu mengambang tanpa batas bilah: sulit dibaca dan terasa menempel ke langit. Bilah SIAM memakai:
+
+```dart
+GlassAppBar(
+  surfaceStyle: GlassAppBarSurfaceStyle.fullBlur,
+  automaticSurfaceVisibility: false, // permukaan tampil sejak posisi gulir 0
+  backdropTint: gelap
+      ? TemaSiam.tinta.withValues(alpha: 0.55)
+      : Colors.white.withValues(alpha: 0.55),
+  padding: const EdgeInsets.symmetric(horizontal: TemaSiam.tepiLayar),
+  // ...
+)
+```
+
+Catatan bukti: blur ini dirender shader Impeller. Di `flutter test` (Skia) permukaannya tidak tampil, jadi efek ini hanya bisa diverifikasi di perangkat.
+
+### 9.12.4 `brightnessResolver` wajib untuk `MaterialApp`
+
+Tanpa `brightnessResolver`, mesin kaca menebak mode gelap. Saat pengguna memaksa mode terang dari Pengaturan sementara OS gelap (atau sebaliknya), label dan tepi kontrol tetap dirender untuk latar yang salah sehingga kontrasnya rusak.
+
+```dart
+LiquidGlassWidgets.wrap(
+  adaptiveQuality: true,
+  brightnessResolver: Theme.maybeBrightnessOf, // NF-UI-11
+  child: const Aplikasi(),
+);
+```
 
 ## Bukti
 

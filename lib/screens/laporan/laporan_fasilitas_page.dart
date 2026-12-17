@@ -70,12 +70,15 @@ class _LaporanFasilitasPageState extends State<LaporanFasilitasPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       extendBodyBehindAppBar: true,
-      appBar: BilahAtasSiam(
+      appBar: bilahKacaSiam(
+        context,
         judul: 'Laporan Fasilitas',
         aksi: <Widget>[
           GlassIconButton(
             icon: const Icon(CupertinoIcons.cloud_upload),
             semanticLabel: 'Kirim seluruh antrean',
+            shape: GlassIconButtonShape.roundedSquare,
+            borderRadius: BentukSiam.radiusLencana,
             onPressed: _kirimSemua,
           ),
           const SizedBox(width: 8),
@@ -91,7 +94,9 @@ class _LaporanFasilitasPageState extends State<LaporanFasilitasPage> {
             if (viewModel.daftar.isEmpty) {
               return Padding(
                 padding: EdgeInsets.only(
-                  top: MediaQuery.of(context).padding.top + kToolbarHeight,
+                  top:
+                      MediaQuery.paddingOf(context).top +
+                      TemaSiam.tinggiBilahKaca,
                 ),
                 child: KeadaanKosongSiam(
                   ikon: CupertinoIcons.exclamationmark_bubble,
@@ -133,6 +138,7 @@ class _LaporanFasilitasPageState extends State<LaporanFasilitasPage> {
         height: 52,
         style: GlassButtonStyle.prominent,
         tintColor: TemaSiam.mariner,
+        shape: BentukSiam.kontrol,
         onTap: _bukaForm,
         child: const Padding(
           padding: EdgeInsets.symmetric(horizontal: 20),
@@ -294,10 +300,10 @@ class _PilRingkas extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
         color: warna.withValues(alpha: 0.13),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(BentukSiam.radiusLencana),
       ),
       child: Text(
         '$label $jumlah',

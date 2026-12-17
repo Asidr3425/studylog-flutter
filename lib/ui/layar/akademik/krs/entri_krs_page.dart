@@ -20,19 +20,25 @@ class EntriKrsPage extends StatelessWidget {
 
     return Scaffold(
       extendBodyBehindAppBar: true,
-      appBar: BilahAtasSiam(
+      appBar: bilahKacaSiam(
+        context,
         judul: 'Entri KRS',
         aksi: [
           GlassButton.custom(
             useOwnLayer: true,
             height: 36,
+            shape: BentukSiam.kontrol,
             onTap: () => _bukaRingkasanSheet(context),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(CupertinoIcons.bag_fill, size: 15, color: TemaSiam.mariner),
+                  const Icon(
+                    CupertinoIcons.bag_fill,
+                    size: 15,
+                    color: TemaSiam.mariner,
+                  ),
                   const SizedBox(width: 6),
                   Text('${vm.dipilih.length} MK', style: teks.labelMedium),
                 ],
@@ -43,12 +49,7 @@ class EntriKrsPage extends StatelessWidget {
       ),
       body: LatarSiam(
         child: ListView(
-          padding: EdgeInsets.fromLTRB(
-            TemaSiam.tepiLayar,
-            MediaQuery.of(context).padding.top + kToolbarHeight + 16,
-            TemaSiam.tepiLayar,
-            120,
-          ),
+          padding: TemaSiam.paddingIsi(context),
           children: [
             KartuKacaSiam(
               child: Column(
@@ -166,7 +167,9 @@ class EntriKrsPage extends StatelessWidget {
                 children: [
                   Text(
                     'Ringkasan KRS (${vm.totalSks}/${vm.batasSks} SKS)',
-                    style: teks.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+                    style: teks.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
                   const SizedBox(height: 4),
                   Text('Status: ${vm.status.label}', style: teks.bodySmall),
@@ -185,7 +188,10 @@ class EntriKrsPage extends StatelessWidget {
                         subtitle: Text('${m.hari}, ${m.jam} · ${m.sks} SKS'),
                         trailing: vm.status == StatusKrs.draft
                             ? IconButton(
-                                icon: const Icon(CupertinoIcons.trash, size: 18),
+                                icon: const Icon(
+                                  CupertinoIcons.trash,
+                                  size: 18,
+                                ),
                                 onPressed: () => vm.hapus(m.kode),
                               )
                             : null,
@@ -197,9 +203,9 @@ class EntriKrsPage extends StatelessWidget {
                         final res = vm.ajukan();
                         res.lipat(
                           jikaBerhasil: (_) => Navigator.pop(sheetCtx),
-                          jikaGagal: (g) => ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text(g.pesan)),
-                          ),
+                          jikaGagal: (g) => ScaffoldMessenger.of(
+                            context,
+                          ).showSnackBar(SnackBar(content: Text(g.pesan))),
                         );
                       },
                       child: const Text('Ajukan ke Dosen Wali'),
@@ -250,13 +256,13 @@ class _KartuMk extends StatelessWidget {
               dipilih
                   ? CupertinoIcons.checkmark_circle_fill
                   : nonaktif
-                      ? CupertinoIcons.nosign
-                      : CupertinoIcons.add_circled,
+                  ? CupertinoIcons.nosign
+                  : CupertinoIcons.add_circled,
               color: dipilih
                   ? TemaSiam.hijau
                   : nonaktif
-                      ? Colors.grey
-                      : TemaSiam.mariner,
+                  ? Colors.grey
+                  : TemaSiam.mariner,
               size: 24,
             ),
             const SizedBox(width: 12),
@@ -266,7 +272,9 @@ class _KartuMk extends StatelessWidget {
                 children: [
                   Text(
                     '${mk.kode} · ${mk.nama}',
-                    style: teks.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+                    style: teks.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                   const SizedBox(height: 4),
                   Text(

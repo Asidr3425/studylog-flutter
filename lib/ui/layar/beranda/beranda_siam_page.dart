@@ -106,11 +106,13 @@ class BerandaSiamPage extends StatelessWidget {
                       Container(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 10,
-                          vertical: 4,
+                          vertical: 6,
                         ),
                         decoration: BoxDecoration(
                           color: TemaSiam.hijau.withValues(alpha: 0.16),
-                          borderRadius: BorderRadius.circular(20),
+                          borderRadius: BorderRadius.circular(
+                            BentukSiam.radiusLencana,
+                          ),
                         ),
                         child: Text(
                           mhs.statusAktif,

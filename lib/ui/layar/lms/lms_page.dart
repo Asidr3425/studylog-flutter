@@ -34,15 +34,10 @@ class _LmsPageState extends State<LmsPage> {
 
     return Scaffold(
       extendBodyBehindAppBar: true,
-      appBar: const BilahAtasSiam(judul: 'LMS'),
+      appBar: bilahKacaSiam(context, judul: 'LMS'),
       body: LatarSiam(
         child: ListView(
-          padding: EdgeInsets.fromLTRB(
-            TemaSiam.tepiLayar,
-            MediaQuery.of(context).padding.top + kToolbarHeight + 16,
-            TemaSiam.tepiLayar,
-            120,
-          ),
+          padding: TemaSiam.paddingIsi(context),
           children: [
             KartuKacaSiam(
               child: Row(
@@ -59,7 +54,9 @@ class _LmsPageState extends State<LmsPage> {
                       children: [
                         Text(
                           'Materi & Tugas Semester 5',
-                          style: teks.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                          style: teks.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                         const SizedBox(height: 2),
                         Text(
@@ -81,6 +78,7 @@ class _LmsPageState extends State<LmsPage> {
                     GlassButton.custom(
                       useOwnLayer: true,
                       height: 36,
+                      shape: BentukSiam.kontrol,
                       tintColor: _filterMk == mk
                           ? TemaSiam.mariner.withValues(alpha: 0.28)
                           : null,
@@ -196,12 +194,16 @@ class _LmsPageState extends State<LmsPage> {
                   const SizedBox(height: 4),
                   Text(
                     m.judul,
-                    style: teks.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+                    style: teks.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
                   const SizedBox(height: 8),
                   Text('Mata Kuliah: ${m.namaMk}'),
                   Text('Jenis: ${m.tipe} · Tenggat: ${m.tenggat}'),
-                  Text('Status lokal: ${sudahUnduh ? "Tersimpan offline" : "Belum diunduh"}'),
+                  Text(
+                    'Status lokal: ${sudahUnduh ? "Tersimpan offline" : "Belum diunduh"}',
+                  ),
                   const SizedBox(height: 16),
                   FilledButton.icon(
                     onPressed: () {
@@ -215,7 +217,9 @@ class _LmsPageState extends State<LmsPage> {
                       size: 18,
                     ),
                     label: Text(
-                      sudahUnduh ? 'Hapus Unduhan Lokal' : 'Simpan untuk Offline',
+                      sudahUnduh
+                          ? 'Hapus Unduhan Lokal'
+                          : 'Simpan untuk Offline',
                     ),
                   ),
                 ],

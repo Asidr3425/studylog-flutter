@@ -43,15 +43,10 @@ class PengaturanPage extends StatelessWidget {
 
     return Scaffold(
       extendBodyBehindAppBar: true,
-      appBar: const BilahAtasSiam(judul: 'Pengaturan'),
+      appBar: bilahKacaSiam(context, judul: 'Pengaturan'),
       body: LatarSiam(
         child: ListView(
-          padding: EdgeInsets.fromLTRB(
-            TemaSiam.tepiLayar,
-            MediaQuery.of(context).padding.top + kToolbarHeight + 16,
-            TemaSiam.tepiLayar,
-            120,
-          ),
+          padding: TemaSiam.paddingIsi(context),
           children: [
             // Satu-satunya kartu kaca di layar ini (aturan NF-UI-01).
             const _KartuProfil(profil: SiamDummyData.mahasiswa),
@@ -71,6 +66,8 @@ class PengaturanPage extends StatelessWidget {
                         GlassSegment(label: 'Terang'),
                         GlassSegment(label: 'Gelap'),
                       ],
+                      borderRadius: TemaSiam.radiusSedang,
+                      indicatorBorderRadius: TemaSiam.radiusKecil,
                       selectedIndex: _indeksModeTema(vm.modeTema),
                       onSegmentSelected: (indeks) =>
                           vm.ubahModeTema(switch (indeks) {
@@ -144,6 +141,7 @@ class PengaturanPage extends StatelessWidget {
                     child: GlassButton.custom(
                       height: 44,
                       surfaceStyle: GlassSurfaceStyle.solid,
+                      shape: BentukSiam.kontrol,
                       enabled: !vm.cacheKosong,
                       onTap: () => _konfirmasiBersihkan(context),
                       child: const Row(

@@ -22,6 +22,11 @@ Future<void> main() async {
   runApp(
     LiquidGlassWidgets.wrap(
       adaptiveQuality: true,
+      // Wajib untuk MaterialApp: tanpa ini mesin kaca tidak tahu aplikasi
+      // sedang di mode terang, sehingga label bilah dan tepi kontrol dirender
+      // untuk latar gelap — di mode terang hasilnya teks putih di atas latar
+      // terang dan tidak terbaca (NF-UI-11).
+      brightnessResolver: Theme.maybeBrightnessOf,
       child: MultiProvider(
         providers: [
           ChangeNotifierProvider(create: (_) => CatatanStore()),
@@ -150,14 +155,16 @@ class DaftarPage extends StatelessWidget {
     final teks = Theme.of(context).textTheme;
     return Scaffold(
       extendBodyBehindAppBar: true,
-      appBar: const BilahAtasSiam(judul: 'Catatan Kuliah'),
+      appBar: bilahKacaSiam(context, judul: 'Catatan Kuliah'),
       body: LatarSiam(
         child: Consumer<CatatanStore>(
           builder: (context, store, _) {
             if (store.data.isEmpty) {
               return Padding(
                 padding: EdgeInsets.only(
-                  top: MediaQuery.of(context).padding.top + kToolbarHeight,
+                  top:
+                      MediaQuery.paddingOf(context).top +
+                      TemaSiam.tinggiBilahKaca,
                 ),
                 child: KeadaanKosongSiam(
                   ikon: CupertinoIcons.doc_text,
@@ -232,6 +239,7 @@ class DaftarPage extends StatelessWidget {
         height: 52,
         style: GlassButtonStyle.prominent,
         tintColor: TemaSiam.mariner,
+        shape: BentukSiam.kontrol,
         onTap: () => _bukaForm(context),
         child: const Padding(
           padding: EdgeInsets.symmetric(horizontal: 20),
@@ -261,7 +269,7 @@ class DetailPage extends StatelessWidget {
     final teks = Theme.of(context).textTheme;
     return Scaffold(
       extendBodyBehindAppBar: true,
-      appBar: const BilahAtasSiam(judul: 'Detail Catatan'),
+      appBar: bilahKacaSiam(context, judul: 'Detail Catatan'),
       body: LatarSiam(
         child: ListView(
           padding: TemaSiam.paddingIsi(context),
@@ -328,7 +336,7 @@ class _FormPageState extends State<FormPage> {
     final teks = Theme.of(context).textTheme;
     return Scaffold(
       extendBodyBehindAppBar: true,
-      appBar: const BilahAtasSiam(judul: 'Catatan Baru'),
+      appBar: bilahKacaSiam(context, judul: 'Catatan Baru'),
       body: LatarSiam(
         child: ListView(
           padding: TemaSiam.paddingIsi(context),
@@ -342,6 +350,7 @@ class _FormPageState extends State<FormPage> {
                     controller: _mk,
                     placeholder: 'Mata kuliah',
                     surfaceStyle: GlassSurfaceStyle.solid,
+                    shape: BentukSiam.kecil,
                     textCapitalization: TextCapitalization.sentences,
                   ),
                   const SizedBox(height: 12),
@@ -349,6 +358,7 @@ class _FormPageState extends State<FormPage> {
                     controller: _judul,
                     placeholder: 'Judul catatan',
                     surfaceStyle: GlassSurfaceStyle.solid,
+                    shape: BentukSiam.kecil,
                     textCapitalization: TextCapitalization.sentences,
                   ),
                   const SizedBox(height: 12),
@@ -356,6 +366,7 @@ class _FormPageState extends State<FormPage> {
                     controller: _isi,
                     placeholder: 'Isi catatan',
                     surfaceStyle: GlassSurfaceStyle.solid,
+                    shape: BentukSiam.kecil,
                     minLines: 5,
                     maxLines: 10,
                   ),
@@ -375,6 +386,7 @@ class _FormPageState extends State<FormPage> {
               width: double.infinity,
               style: GlassButtonStyle.prominent,
               tintColor: TemaSiam.mariner,
+              shape: BentukSiam.kontrol,
               onTap: _simpan,
               child: const Row(
                 mainAxisSize: MainAxisSize.min,

@@ -32,11 +32,13 @@ class DetailLaporanPage extends StatelessWidget {
         if (ditemukan == null) {
           return Scaffold(
             extendBodyBehindAppBar: true,
-            appBar: const BilahAtasSiam(judul: 'Detail Laporan'),
+            appBar: bilahKacaSiam(context, judul: 'Detail Laporan'),
             body: LatarSiam(
               child: Padding(
                 padding: EdgeInsets.only(
-                  top: MediaQuery.of(context).padding.top + kToolbarHeight,
+                  top:
+                      MediaQuery.paddingOf(context).top +
+                      TemaSiam.tinggiBilahKaca,
                 ),
                 child: const KeadaanKosongSiam(
                   ikon: CupertinoIcons.doc_text,
@@ -177,6 +179,7 @@ class DetailLaporanPage extends StatelessWidget {
                     width: double.infinity,
                     style: GlassButtonStyle.prominent,
                     tintColor: TemaSiam.mariner,
+                    shape: BentukSiam.kontrol,
                     enabled: !viewModel.memuat,
                     onTap: () async {
                       await viewModel.kirimUlang(laporan.localId);
@@ -207,6 +210,7 @@ class DetailLaporanPage extends StatelessWidget {
                 GlassButton.custom(
                   height: 50,
                   width: double.infinity,
+                  shape: BentukSiam.kontrol,
                   onTap: () => _konfirmasiHapus(context, viewModel, laporan),
                   child: const Row(
                     mainAxisSize: MainAxisSize.min,

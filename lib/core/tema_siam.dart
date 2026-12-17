@@ -31,13 +31,20 @@ class TemaSiam {
   static const double tepiLayar = 20;
   static const double antarKartu = 12;
 
-  /// Jarak isi layar yang memakai `GlassAppBar` transparan
-  /// (`extendBodyBehindAppBar: true`), supaya konten tidak tertutup bilah atas
-  /// dan tidak tertimpa bilah tab kaca di bagian bawah (NF-UI-05).
+  /// Tinggi bilah atas kaca (`GlassAppBar` bawaan paket memakai 44, bukan
+  /// `kToolbarHeight` Material 56). Dipakai untuk menghitung jarak isi layar
+  /// dan tinggi yang dilaporkan ke `Scaffold` (NF-UI-10).
+  static const double tinggiBilahKaca = 44;
+
+  /// Jarak isi layar di bawah bilah atas kaca yang transparan.
+  ///
+  /// Angkanya = inset status bar + tinggi bilah kaca + jeda. Sebelumnya dipakai
+  /// `kToolbarHeight` (56) sehingga `Scaffold` menyediakan tinggi yang salah
+  /// untuk bilah 44 dan isi bilah terpotong ke atas (NF-UI-10).
   static EdgeInsets paddingIsi(BuildContext context, {double bawah = 120}) {
     return EdgeInsets.fromLTRB(
       tepiLayar,
-      MediaQuery.of(context).padding.top + kToolbarHeight + 16,
+      MediaQuery.of(context).padding.top + tinggiBilahKaca + 16,
       tepiLayar,
       bawah,
     );

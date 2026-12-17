@@ -27,7 +27,7 @@ class LayarKerangkaModul extends StatelessWidget {
     final teks = Theme.of(context).textTheme;
     return Scaffold(
       extendBodyBehindAppBar: true,
-      appBar: BilahAtasSiam(judul: judul),
+      appBar: bilahKacaSiam(context, judul: judul),
       body: LatarSiam(
         child: ListView(
           padding: TemaSiam.paddingIsi(context),

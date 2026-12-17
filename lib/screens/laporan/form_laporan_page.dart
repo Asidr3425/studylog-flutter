@@ -132,7 +132,7 @@ class _FormLaporanPageState extends State<FormLaporanPage> {
 
     return Scaffold(
       extendBodyBehindAppBar: true,
-      appBar: const BilahAtasSiam(judul: 'Laporan Baru'),
+      appBar: bilahKacaSiam(context, judul: 'Laporan Baru'),
       body: LatarSiam(
         child: AbsorbPointer(
           absorbing: _sibuk,
@@ -148,6 +148,7 @@ class _FormLaporanPageState extends State<FormLaporanPage> {
                       controller: _judul,
                       placeholder: 'Judul laporan',
                       surfaceStyle: GlassSurfaceStyle.solid,
+                      shape: BentukSiam.kecil,
                       textCapitalization: TextCapitalization.sentences,
                       onChanged: (_) {
                         if (_galatJudul != null) {
@@ -165,6 +166,7 @@ class _FormLaporanPageState extends State<FormLaporanPage> {
                     GlassPicker(
                       value: _kategori,
                       surfaceStyle: GlassSurfaceStyle.solid,
+                      shape: BentukSiam.kecil,
                       icon: const Icon(
                         CupertinoIcons.chevron_up_chevron_down,
                         size: 15,
@@ -178,6 +180,7 @@ class _FormLaporanPageState extends State<FormLaporanPage> {
                       controller: _deskripsi,
                       placeholder: 'Deskripsi kerusakan',
                       surfaceStyle: GlassSurfaceStyle.solid,
+                      shape: BentukSiam.kecil,
                       minLines: 4,
                       maxLines: 6,
                       onChanged: (_) {
@@ -204,6 +207,8 @@ class _FormLaporanPageState extends State<FormLaporanPage> {
                   GlassSegment(label: 'Sedang'),
                   GlassSegment(label: 'Tinggi'),
                 ],
+                borderRadius: TemaSiam.radiusSedang,
+                indicatorBorderRadius: TemaSiam.radiusKecil,
                 selectedIndex: _indeksPrioritas,
                 onSegmentSelected: (indeks) => setState(() {
                   _prioritas = switch (indeks) {
@@ -266,6 +271,7 @@ class _FormLaporanPageState extends State<FormLaporanPage> {
                 width: double.infinity,
                 style: GlassButtonStyle.prominent,
                 tintColor: TemaSiam.mariner,
+                shape: BentukSiam.kontrol,
                 enabled: !_sibuk,
                 onTap: () => _simpan(langsungKirim: true),
                 child: const Row(
@@ -284,6 +290,7 @@ class _FormLaporanPageState extends State<FormLaporanPage> {
               GlassButton.custom(
                 height: 50,
                 width: double.infinity,
+                shape: BentukSiam.kontrol,
                 enabled: !_sibuk,
                 onTap: () => _simpan(langsungKirim: false),
                 child: const Row(
@@ -353,6 +360,7 @@ class _FormLaporanPageState extends State<FormLaporanPage> {
     return GlassButton.custom(
       height: 44,
       surfaceStyle: GlassSurfaceStyle.solid,
+      shape: BentukSiam.kontrol,
       onTap: onTap,
       child: Row(
         mainAxisSize: MainAxisSize.min,

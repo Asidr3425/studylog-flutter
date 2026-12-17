@@ -13,10 +13,15 @@ Dokumen ini adalah panduan kerja praktis untuk **Hanif Ahmad, Andi Ahmad Harun A
    - Keluar fitur atau naik `≥ 2` tingkat (`../../` ke atas): pakai `package:studylog_flutter/...`.
 4. **Aturan UI Liquid Glass iOS 26:**
    - Bungkus body dengan `LatarSiam(...)`.
-   - Pakai `GlassAppBar` (`extendBodyBehindAppBar: true`).
+   - Bilah atas pakai `bilahKacaSiam(context, judul: '...')` (`extendBodyBehindAppBar: true`). **Jangan `GlassAppBar` atau `BilahAtasSiam` langsung** — tinggi bilah yang dilaporkan ke `Scaffold` jadi salah, isi bilah terjepit ke atas, dan tombol kembali tampak *offset* (`NF-UI-10`, `NF-UI-11`).
+   - Jangan mengatur `padding` bilah sendiri; bawaannya sudah rata tepi kartu (20 dp).
+   - Jarak isi layar pakai `TemaSiam.paddingIsi(context)`.
    - Pakai `KartuKacaSiam` **maksimal 1 kali** per layar (untuk ringkasan/hero).
    - Item daftar pakai `KartuDaftarSiam` (dilarang menumpuk kaca di atas kaca).
    - Bottom sheet detail pakai `bukaLembarSiam(...)`.
+   - **Dilarang bentuk oval/kapsul/pil (`NF-UI-09`):** tombol dan segmen wajib diberi `shape: BentukSiam.kontrol`, `GlassIconButton` wajib `roundedSquare`, lencana/pil pakai `BentukSiam.radiusLencana`. Alasannya: bentuk bawaan paket itu kapsul dan itu yang bikin tampilan kelihatan bukan iOS 26.
+   - Empat keadaan wajib ada (`NF-UI-08`): `KeadaanKosongSiam`, `KerangkaMemuatSiam`, `KeadaanGalatSiam`, `PenandaSinkronSiam`.
+   - Umpan balik aksi pakai `ToastSiam`, bukan `SnackBar` Material.
 5. **Sebelum Push & Buka PR ke `siam`:** Wajib jalankan `flutter analyze` (0 issue) dan `flutter test` (semua hijau).
 
 ---

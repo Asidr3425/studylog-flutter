@@ -84,6 +84,11 @@ Kesenjangan ditulis dalam bentuk tiga kolom: **kondisi sekarang**, **kondisi yan
 | **NF-UI-04** | Latar tidak pernah polos: gradien, gambar, atau konten yang dapat digulir |
 | **NF-UI-05** | Jarak antar elemen lega: tepi layar minimum 20 dp, antar kartu minimum 12 dp |
 | **NF-UI-06** | Impeller wajib aktif di kedua platform |
+| **NF-UI-07** | Satu layar hanya boleh punya satu sumber rangka (chrome): `GlassAppBar` + `LatarSiam`, dilarang mencampur `AdaptiveScaffold`, `GlassScaffold`, dan `AppBar` Material |
+| **NF-UI-08** | Setiap layar wajib punya empat keadaan: kosong, memuat (kerangka), galat, dan data ada |
+| **NF-UI-09** | **Dilarang bentuk oval, kapsul, atau pil.** Semua sudut memakai squircle dari skala `TemaSiam` (12/16/24/32). `LiquidOval`, `StadiumBorder`, dan `borderRadius` ≥ setengah tinggi elemen tidak dipakai |
+| **NF-UI-10** | Tinggi bilah atas kaca wajib dilaporkan ke `Scaffold` **termasuk inset status bar** (pakai `bilahKacaSiam`), supaya isi bilah tidak terjepit ke atas |
+| **NF-UI-11** | Isi bilah atas wajib sejajar tepi kartu (padding horizontal 20 dp), permukaan bilah selalu tampil (bukan transparan penuh), dan `LiquidGlassWidgets.wrap()` wajib mengisi `brightnessResolver: Theme.maybeBrightnessOf` |
 
 ### 5.4.7 Aksesibilitas
 

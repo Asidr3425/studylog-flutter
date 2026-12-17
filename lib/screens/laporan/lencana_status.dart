@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:studylog_flutter/core/tema_siam.dart';
 import 'package:studylog_flutter/models/laporan.dart';
+import 'package:studylog_flutter/ui/komponen/komponen_siam.dart';
 
 /// Lencana warna status sinkronisasi supaya pengguna bisa membedakan
 /// laporan yang sudah aman dari laporan yang perlu perhatian dalam sekali
@@ -25,10 +26,12 @@ class LencanaStatus extends StatelessWidget {
   Widget build(BuildContext context) {
     final Color dasar = warna(status);
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      // Tinggi lencana dijaga ≥ 28 dp supaya radius squircle 12 tetap di bawah
+      // setengah tinggi — kalau tidak, ujungnya berubah jadi oval (NF-UI-09).
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
         color: dasar.withValues(alpha: 0.14),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(BentukSiam.radiusLencana),
         border: Border.all(color: dasar, width: 1.2),
       ),
       child: Text(

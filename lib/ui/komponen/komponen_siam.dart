@@ -161,22 +161,51 @@ Future<T?> bukaLembarSiam<T>({
   ).push<T>(StupidSimpleSheetRoute<T>(child: Builder(builder: builder)));
 }
 
-/// Tombol kembali gaya iOS 26 (`UIBarButtonItem` chevron) untuk bilah atas.
+/// Tombol kembali gaya iOS 26 untuk bilah atas.
+///
+/// NF-UI-09: bentuknya squircle (persegi sudut membulat), bukan lingkaran/oval.
+/// Tombol ini berbentuk *rounded square* karena squircle radius 16 pada kotak
+/// 44x44 terlalu dekat ke lingkaran sehingga tampak seperti bulatan mengambang.
 class TombolKembaliSiam extends StatelessWidget {
   final VoidCallback? onTap;
   const TombolKembaliSiam({super.key, this.onTap});
 
   @override
   Widget build(BuildContext context) {
-    return GlassButton(
+    return GlassIconButton(
       icon: const Icon(CupertinoIcons.back),
-      label: 'Kembali',
-      width: 44,
-      height: 44,
-      iconSize: 20,
-      onTap: onTap ?? () => Navigator.of(context).maybePop(),
+      semanticLabel: 'Kembali',
+      size: 40,
+      shape: GlassIconButtonShape.roundedSquare,
+      borderRadius: TemaSiam.radiusKecil,
+      surfaceStyle: GlassSurfaceStyle.solid,
+      onPressed: onTap ?? () => Navigator.of(context).maybePop(),
     );
   }
+}
+
+/// Bentuk sudut resmi SIAM (NF-UI-09).
+///
+/// Seluruh kontrol memakai squircle dari skala [TemaSiam]; `LiquidOval`
+/// (kapsul/oval) dan `StadiumBorder` dilarang karena membuat aplikasi terlihat
+/// seperti Android lama, bukan iOS 26.
+abstract final class BentukSiam {
+  /// Squircle untuk tombol dan kontrol: radius 16.
+  static const LiquidShape kontrol = LiquidRoundedSuperellipse(
+    borderRadius: TemaSiam.radiusSedang,
+  );
+
+  /// Squircle kecil untuk lencana/pil status: radius 12.
+  static const LiquidShape kecil = LiquidRoundedSuperellipse(
+    borderRadius: TemaSiam.radiusKecil,
+  );
+
+  /// Radius numerik untuk widget yang menerima `borderRadius` biasa.
+  static const double radiusLencana = TemaSiam.radiusKecil;
+
+  /// Bilah pegangan (grab handle) sheet: tinggi 4 dp, jadi radiusnya wajib di
+  /// bawah setengah tinggi supaya tidak menjadi oval (NF-UI-09).
+  static const double radiusPegangan = 2;
 }
 
 /// Bilah atas bersama untuk seluruh layar SIAM.
@@ -185,6 +214,10 @@ class TombolKembaliSiam extends StatelessWidget {
 /// otomatis (hanya `GlassAppBar.pinned` yang melakukannya), jadi layar turunan
 /// akan terkunci tanpa tombol ini. Pembungkus ini menampilkannya setiap kali
 /// rute memang bisa di-pop, dan menyembunyikannya pada tab induk.
+///
+/// **Jangan pasang kelas ini langsung di slot `appBar:` `Scaffold`.** Pakai
+/// [bilahKacaSiam] supaya tinggi yang dilaporkan ke `Scaffold` sudah termasuk
+/// inset status bar (NF-UI-10).
 class BilahAtasSiam extends StatelessWidget implements PreferredSizeWidget {
   final String judul;
   final List<Widget> aksi;
@@ -200,19 +233,74 @@ class BilahAtasSiam extends StatelessWidget implements PreferredSizeWidget {
   });
 
   @override
-  Size get preferredSize =>
-      Size.fromHeight(kToolbarHeight + (bawah?.preferredSize.height ?? 0));
+  Size get preferredSize => Size.fromHeight(
+    TemaSiam.tinggiBilahKaca + (bawah?.preferredSize.height ?? 0),
+  );
 
   @override
   Widget build(BuildContext context) {
     final bisaKembali = tampilkanKembali && Navigator.of(context).canPop();
+    final gelap = Theme.of(context).brightness == Brightness.dark;
     return GlassAppBar(
       title: Text(judul),
       leading: bisaKembali ? const TombolKembaliSiam() : null,
       actions: aksi.isEmpty ? null : aksi,
       bottom: bawah,
+      // Isi bilah disejajarkan dengan tepi kartu di bawahnya. Bawaan paket 8 dp
+      // membuat tombol kembali menonjol 12 dp lebih ke kiri daripada kartu,
+      // sehingga terlihat "offset" dari seluruh isi layar (NF-UI-11).
+      padding: const EdgeInsets.symmetric(horizontal: TemaSiam.tepiLayar),
+      // Bilah transparan penuh membuat judul mengambang di atas gradien: terbaca
+      // seperti "menempel ke langit" dan tidak ada penanda batas bilah. Bilah ini
+      // selalu menampilkan kaca + garis rambutnya supaya header punya jangkar
+      // visual dan teksnya terbaca (NF-UI-11).
+      surfaceStyle: GlassAppBarSurfaceStyle.fullBlur,
+      automaticSurfaceVisibility: false,
+      backdropTint: gelap
+          ? TemaSiam.tinta.withValues(alpha: 0.55)
+          : Colors.white.withValues(alpha: 0.55),
     );
   }
+}
+
+/// Bilah atas kaca siap pakai untuk slot `appBar:` `Scaffold`.
+///
+/// `GlassAppBar` menaruh bilahnya di dalam `SafeArea(top: true)` lalu memberi
+/// tinggi 44, sehingga tinggi aslinya = inset status bar + 44. Kalau
+/// `preferredSize` tidak ikut menghitung inset itu, `Scaffold` hanya
+/// menyediakan 44 dan isi bilah terjepit ke atas: judul menempel ke langit dan
+/// tombol kembali tidak sejajar (NF-UI-10).
+///
+/// Wajib dipanggil di dalam `build` supaya `context` (dan inset status bar)
+/// tersedia:
+///
+/// ```dart
+/// Scaffold(
+///   extendBodyBehindAppBar: true,
+///   appBar: bilahKacaSiam(context, judul: 'Pengaturan'),
+///   body: LatarSiam(child: ...),
+/// )
+/// ```
+PreferredSizeWidget bilahKacaSiam(
+  BuildContext context, {
+  required String judul,
+  List<Widget> aksi = const <Widget>[],
+  bool tampilkanKembali = true,
+  PreferredSizeWidget? bawah,
+}) {
+  final tinggi =
+      MediaQuery.paddingOf(context).top +
+      TemaSiam.tinggiBilahKaca +
+      (bawah?.preferredSize.height ?? 0);
+  return PreferredSize(
+    preferredSize: Size.fromHeight(tinggi),
+    child: BilahAtasSiam(
+      judul: judul,
+      aksi: aksi,
+      tampilkanKembali: tampilkanKembali,
+      bawah: bawah,
+    ),
+  );
 }
 
 /// Toast kaca bersama. Dipakai seluruh modul supaya umpan balik aksi
@@ -403,6 +491,7 @@ class _KeadaanPusatSiam extends StatelessWidget {
               GlassButton.custom(
                 height: 46,
                 style: GlassButtonStyle.prominent,
+                shape: BentukSiam.kontrol,
                 onTap: onAksi!,
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 22),

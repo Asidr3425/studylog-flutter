@@ -15,10 +15,7 @@ import 'laporan_test.dart' show MemoriReportLocalSource, laporanContoh;
 Widget bungkusLaporan(Widget layar, LaporanViewModel viewModel) {
   return ChangeNotifierProvider<LaporanViewModel>.value(
     value: viewModel,
-    child: MaterialApp(
-      theme: TemaSiam.terang(),
-      home: layar,
-    ),
+    child: MaterialApp(theme: TemaSiam.terang(), home: layar),
   );
 }
 
@@ -30,8 +27,9 @@ Future<void> tungguMuat(WidgetTester tester) async {
 }
 
 void main() {
-  testWidgets('daftar laporan menampilkan keadaan kosong yang menjelaskan',
-      (tester) async {
+  testWidgets('daftar laporan menampilkan keadaan kosong yang menjelaskan', (
+    tester,
+  ) async {
     final viewModel = LaporanViewModel(
       ReportRepository(local: MemoriReportLocalSource()),
     );
@@ -46,8 +44,9 @@ void main() {
     expect(find.text('Buat Laporan'), findsOneWidget);
   });
 
-  testWidgets('daftar laporan menampilkan kartu dari penyimpanan lokal',
-      (tester) async {
+  testWidgets('daftar laporan menampilkan kartu dari penyimpanan lokal', (
+    tester,
+  ) async {
     final lokal = MemoriReportLocalSource();
     final laporan = laporanContoh();
     await lokal.simpan(laporan);
@@ -64,8 +63,9 @@ void main() {
     expect(find.text('Draft 1'), findsOneWidget);
   });
 
-  testWidgets('detail laporan menampilkan isi dan tombol tindakan',
-      (tester) async {
+  testWidgets('detail laporan menampilkan isi dan tombol tindakan', (
+    tester,
+  ) async {
     final lokal = MemoriReportLocalSource();
     final laporan = laporanContoh();
     await lokal.simpan(laporan);
@@ -90,8 +90,9 @@ void main() {
     expect(find.text('Hapus Laporan'), findsOneWidget);
   });
 
-  testWidgets('form menolak simpan saat judul dan deskripsi kosong',
-      (tester) async {
+  testWidgets('form menolak simpan saat judul dan deskripsi kosong', (
+    tester,
+  ) async {
     final viewModel = LaporanViewModel(
       ReportRepository(local: MemoriReportLocalSource()),
     );
