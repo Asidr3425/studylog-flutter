@@ -115,4 +115,107 @@ class NilaiAturan {
     final normal = normalisasiHuruf(huruf);
     return normal == 'D' || !apakahLulus(normal);
   }
+  /// Menghitung IPS satu semester dengan pembulatan 2 desimal di akhir (BR-NIL-02).
+  /// Mengembalikan 0.0 jika daftar kosong atau total SKS bernilai 0.
+  static double hitungIps(Iterable<NilaiMataKuliah> daftarSemester) {
+    return _hitungRataTertimbang(daftarSemester);
+  }
+
+  /// Menghitung IPK kumulatif lintas semester (BR-NIL-02 dan BR-NIL-03).
+  /// Jika kode mata kuliah muncul lebih dari sekali, hanya nilai semester terbaru
+  /// yang masuk ke perhitungan IPK.
+  static double hitungIpk(List<NilaiMataKuliah> semuaNilai) {
+    final riwayat = _tandaiRiwayat(semuaNilai);
+    final efektif = riwayat
+        .where((entri) => !entri.tertimpaMengulang)
+        .map((entri) => entri.sumber);
+    return _hitungRataTertimbang(efektif);
+  }
+
+  /// Daftar nomor semester unik yang tersedia, terurut naik.
+  static List<int> daftarSemesterTersedia(Iterable<NilaiMataKuliah> semuaNilai) {
+    final himpunan = <int>{for (final item in semuaNilai) item.semester};
+    final hasil = himpunan.toList()..sort();
+    return List<int>.unmodifiable(hasil);
+  }
+
+  /// Menghitung ringkasan KHS satu semester beserta IPK sampai semester tersebut
+  /// (F-KHS-01 s.d. F-KHS-05). Semester tanpa data mengembalikan ringkasan kosong
+  /// dengan IPS 0.0.
+  static RingkasanKhs hitungKhsSemester(
+    List<NilaiMataKuliah> semuaNilai,
+    int semester,
+  ) {
+    final semuaRiwayat = _tandaiRiwayat(semuaNilai);
+    final daftarSemester = semuaRiwayat
+        .where((entri) => entri.sumber.semester == semester)
+        .toList(growable: false);
+
+    var sksSemester = 0;
+    var sksLulusSemester = 0;
+    for (final entri in daftarSemester) {
+      if (entri.sumber.sks <= 0) continue;
+      sksSemester += entri.sumber.sks;
+      if (entri.lulus) {
+        sksLulusSemester += entri.sumber.sks;
+      }
+    }
+
+    final nilaiSampaiSemester = semuaNilai
+        .where((item) => item.semester <= semester)
+        .toList(growable: false);
+
+    return RingkasanKhs(
+      semester: semester,
+      daftarNilai: List<EntriNilaiTerhitung>.unmodifiable(daftarSemester),
+      sksSemester: sksSemester,
+      sksLulusSemester: sksLulusSemester,
+      ips: hitungIps(daftarSemester.map((e) => e.sumber)),
+      ipkSampaiSemester: hitungIpk(nilaiSampaiSemester),
+    );
+  }
+
+  /// Menghitung rata-rata tertimbang dengan pembulatan 2 desimal di langkah akhir
+  /// menggunakan skala bilangan bulat ratusan agar terhindar dari selisih biner.
+  static double _hitungRataTertimbang(Iterable<NilaiMataKuliah> daftar) {
+    var totalMutuPersen = 0;
+    var totalSks = 0;
+    for (final item in daftar) {
+      if (item.sks <= 0) continue;
+      final bobotPersen = (bobotDariHuruf(item.huruf) * 100).round();
+      totalMutuPersen += bobotPersen * item.sks;
+      totalSks += item.sks;
+    }
+    if (totalSks == 0) return 0.0;
+    return (totalMutuPersen / totalSks).round() / 100;
+  }
+
+  /// Menandai seluruh riwayat nilai termasuk mata kuliah mengulang (BR-NIL-03).
+  static List<EntriNilaiTerhitung> _tandaiRiwayat(
+    List<NilaiMataKuliah> semuaNilai,
+  ) {
+    final indeksAktifPerKode = <String, int>{};
+    for (var i = 0; i < semuaNilai.length; i++) {
+      final kode = semuaNilai[i].kode.trim().toUpperCase();
+      final indeksLama = indeksAktifPerKode[kode];
+      if (indeksLama == null ||
+          semuaNilai[i].semester >= semuaNilai[indeksLama].semester) {
+        indeksAktifPerKode[kode] = i;
+      }
+    }
+
+    return List<EntriNilaiTerhitung>.generate(semuaNilai.length, (i) {
+      final item = semuaNilai[i];
+      final kode = item.kode.trim().toUpperCase();
+      final hurufNormal = normalisasiHuruf(item.huruf);
+      return EntriNilaiTerhitung(
+        sumber: item,
+        hurufNormal: hurufNormal,
+        bobotEfektif: bobotDariHuruf(hurufNormal),
+        lulus: apakahLulus(hurufNormal),
+        diBawahAmbang: apakahDiBawahAmbang(hurufNormal),
+        tertimpaMengulang: indeksAktifPerKode[kode] != i,
+      );
+    }, growable: false);
+  }
 }
