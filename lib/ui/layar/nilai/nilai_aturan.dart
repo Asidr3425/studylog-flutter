@@ -218,4 +218,87 @@ class NilaiAturan {
       );
     }, growable: false);
   }
+  /// Menyusun rekap kumulatif lintas semester (F-NIL-01 s.d. F-NIL-04).
+  /// Jika [sksDitempuhResmi] dipasok, angka tersebut dipakai untuk progres SKS.
+  static RekapNilai hitungRekapKumulatif(
+    List<NilaiMataKuliah> semuaNilai, {
+    int? sksDitempuhResmi,
+    int targetSksLulus = AturanAkademik.targetSksLulus,
+  }) {
+    final semuaRiwayat = _tandaiRiwayat(semuaNilai);
+    final efektif = semuaRiwayat.where((e) => !e.tertimpaMengulang).toList();
+    var sksDitempuh = 0;
+    var sksLulus = 0;
+    final distribusi = <String, int>{'A': 0, 'B': 0, 'C': 0, 'D': 0, 'E': 0};
+    for (final entri in efektif) {
+      if (entri.sumber.sks > 0) {
+        sksDitempuh += entri.sumber.sks;
+        if (entri.lulus) sksLulus += entri.sumber.sks;
+      }
+      final k = entri.hurufNormal.isEmpty ? '' : entri.hurufNormal[0];
+      if (distribusi.containsKey(k)) distribusi[k] = distribusi[k]! + 1;
+    }
+
+    final daftarSemester = daftarSemesterTersedia(semuaNilai);
+    final tren = [
+      for (final s in daftarSemester) hitungKhsSemester(semuaNilai, s),
+    ];
+    final sksTampil = sksDitempuhResmi ?? sksLulus;
+    final rasio = targetSksLulus <= 0
+        ? 0.0
+        : (sksTampil / targetSksLulus).clamp(0.0, 1.0);
+
+    return RekapNilai(
+      ipk: _hitungRataTertimbang(efektif.map((e) => e.sumber)),
+      sksDitempuhTerhitung: sksDitempuh,
+      sksLulusTerhitung: sksLulus,
+      sksProgresTampil: sksTampil,
+      targetSksLulus: targetSksLulus,
+      rasioProgresSks: rasio,
+      daftarSemester: daftarSemester,
+      trenPerSemester: List<RingkasanKhs>.unmodifiable(tren),
+      distribusiHuruf: Map<String, int>.unmodifiable(distribusi),
+      semuaRiwayat: List<EntriNilaiTerhitung>.unmodifiable(semuaRiwayat),
+    );
+  }
+
+  /// Menyaring dan mengurutkan daftar nilai pada layar Rekap (F-NIL-02, F-NIL-03).
+  static List<EntriNilaiTerhitung> saringDanUrutkan(
+    List<EntriNilaiTerhitung> daftar, {
+    int? semester,
+    FilterKelulusan filter = FilterKelulusan.semua,
+    UrutanNilai urutan = UrutanNilai.semesterTerbaru,
+  }) {
+    final hasil = daftar.where((entri) {
+      if (semester != null && entri.sumber.semester != semester) return false;
+      return switch (filter) {
+        FilterKelulusan.semua => true,
+        FilterKelulusan.lulus => entri.lulus,
+        FilterKelulusan.tidakLulus => !entri.lulus,
+      };
+    }).toList();
+
+    hasil.sort((a, b) {
+      final cmpNama = a.sumber.nama.toLowerCase().compareTo(
+        b.sumber.nama.toLowerCase(),
+      );
+      return switch (urutan) {
+        UrutanNilai.semesterTerbaru => b.sumber.semester != a.sumber.semester
+            ? b.sumber.semester.compareTo(a.sumber.semester)
+            : a.sumber.kode.compareTo(b.sumber.kode),
+        UrutanNilai.namaMk => cmpNama,
+        UrutanNilai.nilaiTertinggi => b.bobotEfektif != a.bobotEfektif
+            ? b.bobotEfektif.compareTo(a.bobotEfektif)
+            : cmpNama,
+        UrutanNilai.sksTerbesar => b.sumber.sks != a.sumber.sks
+            ? b.sumber.sks.compareTo(a.sumber.sks)
+            : cmpNama,
+      };
+    });
+    return List<EntriNilaiTerhitung>.unmodifiable(hasil);
+  }
+
+  /// Memformat angka desimal dengan koma sesuai NF-LOC-02 (contoh: `3,87`).
+  static String formatDesimalId(double nilai, {int desimal = 2}) =>
+      nilai.toStringAsFixed(desimal).replaceAll('.', ',');
 }
