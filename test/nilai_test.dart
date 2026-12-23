@@ -134,4 +134,167 @@ void main() {
       );
     });
   });
+  group('BR-NIL-03, BR-NIL-04, filter, dan format rekap nilai', () {
+    test(
+      'mengganti nilai lama saat mengulang (BR-NIL-03) dan mengecualikan E dari SKS lulus (BR-NIL-04)',
+      () {
+        const sampel = <NilaiMataKuliah>[
+          NilaiMataKuliah(
+            semester: 1,
+            kode: 'IF101',
+            nama: 'Algoritma',
+            sks: 3,
+            huruf: 'E',
+            bobot: 0.00,
+          ),
+          NilaiMataKuliah(
+            semester: 1,
+            kode: 'IF102',
+            nama: 'Basis Data',
+            sks: 3,
+            huruf: 'B',
+            bobot: 3.00,
+          ),
+          NilaiMataKuliah(
+            semester: 2,
+            kode: 'if101',
+            nama: 'Algoritma',
+            sks: 3,
+            huruf: 'A',
+            bobot: 4.00,
+          ),
+        ];
+
+        final rekap = NilaiAturan.hitungRekapKumulatif(sampel);
+        // Nilai efektif: IF102 (3 SKS, B=3.00) + if101 Sem 2 (3 SKS, A=4.00)
+        // Total mutu = 21,00; total SKS = 6 -> IPK = 3,50.
+        expect(rekap.ipk, 3.50);
+        expect(NilaiAturan.hitungIpk(sampel), 3.50);
+        expect(rekap.sksDitempuhTerhitung, 6);
+        expect(rekap.sksLulusTerhitung, 6);
+
+        // Ketiga entri tetap tersimpan di riwayat; hanya IF101 semester 1 yang tertimpa.
+        expect(rekap.semuaRiwayat, hasLength(3));
+        expect(rekap.semuaRiwayat[0].tertimpaMengulang, isTrue);
+        expect(rekap.semuaRiwayat[1].tertimpaMengulang, isFalse);
+        expect(rekap.semuaRiwayat[2].tertimpaMengulang, isFalse);
+
+        // Distribusi huruf hanya menghitung nilai efektif (1 A, 1 B, 0 E).
+        expect(rekap.distribusiHuruf, const {
+          'A': 1,
+          'B': 1,
+          'C': 0,
+          'D': 0,
+          'E': 0,
+        });
+
+        // KHS semester 1 tetap menghitung E sebagai SKS ditempuh, bukan SKS lulus.
+        final khs1 = NilaiAturan.hitungKhsSemester(sampel, 1);
+        expect(khs1.sksSemester, 6);
+        expect(khs1.sksLulusSemester, 3);
+        expect(khs1.ips, 1.50);
+      },
+    );
+
+    test(
+      'menghitung progres SKS resmi terhadap 144 SKS dan membatasi rasio di 0..1',
+      () {
+        final rekapResmi = NilaiAturan.hitungRekapKumulatif(
+          SiamDummyData.riwayatNilai,
+          sksDitempuhResmi: SiamDummyData.sksDitempuh,
+        );
+        expect(rekapResmi.sksDitempuhTerhitung, 40);
+        expect(rekapResmi.sksLulusTerhitung, 40);
+        expect(rekapResmi.sksProgresTampil, 92);
+        expect(rekapResmi.targetSksLulus, 144);
+        expect(rekapResmi.rasioProgresSks, closeTo(92 / 144, 0.0001));
+
+        final rekapLebih = NilaiAturan.hitungRekapKumulatif(
+          SiamDummyData.riwayatNilai,
+          sksDitempuhResmi: 160,
+        );
+        expect(rekapLebih.rasioProgresSks, 1.0);
+
+        final rekapTargetNol = NilaiAturan.hitungRekapKumulatif(
+          SiamDummyData.riwayatNilai,
+          targetSksLulus: 0,
+        );
+        expect(rekapTargetNol.rasioProgresSks, 0.0);
+      },
+    );
+
+    test(
+      'menyaring berdasarkan semester/kelulusan dan mengurutkan daftar nilai (F-NIL-02, F-NIL-03)',
+      () {
+        const sampel = <NilaiMataKuliah>[
+          NilaiMataKuliah(
+            semester: 1,
+            kode: 'IF101',
+            nama: 'Kalkulus',
+            sks: 4,
+            huruf: 'E',
+            bobot: 0.00,
+          ),
+          NilaiMataKuliah(
+            semester: 2,
+            kode: 'IF201',
+            nama: 'Algoritma',
+            sks: 3,
+            huruf: 'A',
+            bobot: 4.00,
+          ),
+          NilaiMataKuliah(
+            semester: 2,
+            kode: 'IF202',
+            nama: 'Basis Data',
+            sks: 2,
+            huruf: 'B',
+            bobot: 3.00,
+          ),
+        ];
+
+        final riwayat = NilaiAturan.hitungRekapKumulatif(sampel).semuaRiwayat;
+
+        final tidakLulus = NilaiAturan.saringDanUrutkan(
+          riwayat,
+          filter: FilterKelulusan.tidakLulus,
+        );
+        expect(tidakLulus.map((e) => e.sumber.kode), const ['IF101']);
+
+        final sem2Lulus = NilaiAturan.saringDanUrutkan(
+          riwayat,
+          semester: 2,
+          filter: FilterKelulusan.lulus,
+          urutan: UrutanNilai.namaMk,
+        );
+        expect(sem2Lulus.map((e) => e.sumber.kode), const ['IF201', 'IF202']);
+
+        final urutNilai = NilaiAturan.saringDanUrutkan(
+          riwayat,
+          urutan: UrutanNilai.nilaiTertinggi,
+        );
+        expect(urutNilai.map((e) => e.sumber.kode), const [
+          'IF201',
+          'IF202',
+          'IF101',
+        ]);
+
+        final urutSks = NilaiAturan.saringDanUrutkan(
+          riwayat,
+          urutan: UrutanNilai.sksTerbesar,
+        );
+        expect(urutSks.map((e) => e.sumber.kode), const [
+          'IF101',
+          'IF201',
+          'IF202',
+        ]);
+      },
+    );
+
+    test('memformat angka desimal dengan koma sesuai NF-LOC-02', () {
+      expect(NilaiAturan.formatDesimalId(3.87), '3,87');
+      expect(NilaiAturan.formatDesimalId(4.0), '4,00');
+      expect(NilaiAturan.formatDesimalId(3.5, desimal: 1), '3,5');
+    });
+  });
 }
